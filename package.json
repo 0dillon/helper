@@ -9,8 +9,8 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run",
-    "seed": "tsx scripts/seed.ts",
-    "make-admin": "tsx scripts/make-admin.ts"
+    "seed": "tsx scripts/seed.mts",
+    "make-admin": "tsx scripts/make-admin.mts"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
