@@ -3,8 +3,30 @@ import { useEffect, useRef } from "react";
 
 const MIN = 50;
 const MAX = 150;
+const STEP = 10;
+const STOPS = Array.from({ length: (MAX - MIN) / STEP + 1 }, (_, i) => MIN + i * STEP);
 
-type Line = { box: HTMLElement; letters: HTMLElement[]; now: number[]; base: number };
+type Letter = { element: HTMLElement; space: boolean; /** Its width at each of STOPS. */ widths: number[]; /** Its centre when nothing is stretching it. */ x: number };
+type Line = { letters: Letter[]; base: number; y: number; height: number };
+
+const clamp = (value: number) => Math.min(MAX, Math.max(MIN, value));
+
+function widthAt(letter: Letter, stretch: number) {
+  const place = (stretch - MIN) / STEP;
+  const i = Math.min(STOPS.length - 2, Math.floor(place));
+  return letter.widths[i] + (letter.widths[i + 1] - letter.widths[i]) * (place - i);
+}
+
+/** Scales the wanted stretches up or down together until the line is exactly as wide as the column. */
+function fill(letters: Letter[], wanted: number[], width: number) {
+  let [low, high] = [0.2, 5];
+  for (let i = 0; i < 22; i++) {
+    const scale = (low + high) / 2;
+    if (letters.reduce((sum, letter, l) => sum + widthAt(letter, clamp(wanted[l] * scale)), 0) > width) high = scale;
+    else low = scale;
+  }
+  return wanted.map((stretch) => clamp(stretch * low));
+}
 
 /**
  * Lines of lettering that always fill their column. Letters near the pointer stretch
@@ -17,75 +39,77 @@ export function Stretch({ lines, className = "", as: Tag = "p" }: { lines: { tex
     const element = root.current;
     if (!element) return;
     const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const rows: Line[] = [...element.querySelectorAll<HTMLElement>("[data-line]")].map((box) => ({
-      box,
-      letters: [...box.children] as HTMLElement[],
-      now: [],
-      base: 100,
-    }));
-    let pointer: { x: number; y: number } | null = null;
+    const boxes = [...element.querySelectorAll<HTMLElement>("[data-line]")];
+    let lines: Line[] = [];
+    let width = 0;
+
+    // The mouse (or the opening wave) is chased smoothly. Letters are then placed from their resting
+    // positions, never from where they are now, so they can't chase themselves.
+    const goal = { x: 0, y: 0, pull: 0 };
+    const now = { x: 0, y: 0, pull: 0 };
     let frame = 0;
     let sweeping = 0;
 
-    const setAll = (row: Line, value: number) => row.letters.forEach((letter) => (letter.style.fontStretch = `${value}%`));
-    const widthAt = (row: Line, value: number) => {
-      setAll(row, value);
-      return row.letters.reduce((sum, letter) => sum + letter.getBoundingClientRect().width, 0);
+    const fit = () => {
+      width = element.clientWidth;
+      const all = boxes.map((box) => ([...box.children] as HTMLElement[]).map((letter): Letter => ({ element: letter, space: letter.textContent === " ", widths: [], x: 0 })));
+      for (const stop of STOPS) {
+        all.flat().forEach((letter) => (letter.element.style.fontStretch = `${stop}%`));
+        all.flat().forEach((letter) => letter.widths.push(letter.element.getBoundingClientRect().width));
+      }
+      const top = element.getBoundingClientRect().top;
+      lines = all.map((letters, l) => {
+        const [base] = fill(letters, letters.map(() => 100), width);
+        let x = 0;
+        for (const letter of letters) {
+          const size = widthAt(letter, base);
+          letter.x = x + size / 2;
+          x += size;
+        }
+        const box = boxes[l].getBoundingClientRect();
+        return { letters, base, y: box.top - top + box.height / 2, height: box.height };
+      });
+      place();
     };
 
-    // Finds the stretch at which each line exactly fills the column.
-    const fit = () => {
-      const target = element.clientWidth;
-      for (const row of rows) {
-        let [low, high] = [MIN, MAX];
-        for (let i = 0; i < 7; i++) {
-          const middle = (low + high) / 2;
-          if (widthAt(row, middle) > target) high = middle;
-          else low = middle;
-        }
-        row.base = low;
-        row.now = row.letters.map(() => low);
-        setAll(row, low);
+    const place = () => {
+      for (const line of lines) {
+        const near = Math.exp(-(((now.y - line.y) / (line.height * 0.8)) ** 2)) * now.pull * 0.65;
+        const wanted = line.letters.map((letter) => line.base * (letter.space ? 1 : 1 + near * Math.exp(-(((now.x - letter.x) / (line.height * 1.1)) ** 2))));
+        fill(line.letters, wanted, width).forEach((stretch, i) => (line.letters[i].element.style.fontStretch = `${stretch.toFixed(2)}%`));
       }
     };
 
     const draw = () => {
       frame = 0;
-      let moving = false;
-      const boxes = rows.map((row) => row.letters.map((letter) => letter.getBoundingClientRect()));
-      rows.forEach((row, r) => {
-        const reach = boxes[r][0].height * 0.95;
-        const pull = boxes[r].map((box) => {
-          if (!pointer) return 1;
-          const distance = Math.hypot(box.left + box.width / 2 - pointer.x, (box.top + box.height / 2 - pointer.y) * 1.2);
-          return 1 + 1.5 * Math.exp(-((distance / reach) ** 2));
-        });
-        const average = pull.reduce((a, b) => a + b, 0) / pull.length;
-        row.letters.forEach((letter, i) => {
-          const goal = Math.min(MAX, Math.max(MIN, (row.base * pull[i]) / average));
-          const next = row.now[i] + (goal - row.now[i]) * 0.16;
-          if (Math.abs(goal - next) > 0.15) moving = true;
-          row.now[i] = next;
-          letter.style.fontStretch = `${next.toFixed(1)}%`;
-        });
-      });
-      if (moving || sweeping) wake();
+      now.x += (goal.x - now.x) * 0.14;
+      now.y += (goal.y - now.y) * 0.14;
+      now.pull += (goal.pull - now.pull) * 0.1;
+      const settled = Math.abs(goal.x - now.x) + Math.abs(goal.y - now.y) < 0.5 && Math.abs(goal.pull - now.pull) < 0.002;
+      if (settled) Object.assign(now, goal);
+      place();
+      if (!settled) wake();
     };
     const wake = () => void (frame ||= requestAnimationFrame(draw));
+    const follow = (x: number, y: number) => {
+      // Coming in fresh, start where the pointer is instead of sliding across from the last place.
+      if (now.pull < 0.02) Object.assign(now, { x, y });
+      Object.assign(goal, { x, y, pull: 1 });
+      wake();
+    };
 
     const onMove = (event: PointerEvent) => {
       sweeping = 0;
-      pointer = { x: event.clientX, y: event.clientY };
-      wake();
+      const box = element.getBoundingClientRect();
+      follow(event.clientX - box.left, event.clientY - box.top);
     };
     const onLeave = () => {
-      pointer = null;
+      goal.pull = 0;
       wake();
     };
 
     // One wave when it first comes into view, which is also how phones get to see it.
     const sweep = () => {
-      const box = element.getBoundingClientRect();
       const start = performance.now();
       const step = (time: number) => {
         if (!sweeping) return;
@@ -94,17 +118,14 @@ export function Stretch({ lines, className = "", as: Tag = "p" }: { lines: { tex
           sweeping = 0;
           return onLeave();
         }
-        pointer = { x: box.left + box.width * (progress * 1.3 - 0.15), y: element.getBoundingClientRect().top + box.height / 2 };
-        wake();
+        follow(width * (progress * 1.3 - 0.15), element.clientHeight / 2);
         sweeping = requestAnimationFrame(step);
       };
       sweeping = requestAnimationFrame(step);
     };
 
-    let width = 0;
     const resize = new ResizeObserver(() => {
       if (element.clientWidth === width) return;
-      width = element.clientWidth;
       fit();
     });
     const seen = new IntersectionObserver(
