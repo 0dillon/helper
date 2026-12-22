@@ -1,5 +1,6 @@
 "use client";
 import { HandCoins, Layers, MessageCircle, ReceiptText, UserRound } from "lucide-react";
+import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -13,22 +14,32 @@ const LINKS = [
 
 export function Nav({ unread }: { unread: number }) {
   const path = usePathname();
+  const still = useReducedMotion();
   return (
-    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-(--z-sticky-nav) border-t border-rule bg-paper pb-[env(safe-area-inset-bottom)] sm:static sm:border-0 sm:bg-transparent sm:pb-0">
-      <ul className="m-0 grid list-none grid-cols-5 p-0 sm:flex sm:gap-1">
+    <nav aria-label="Main" className="fixed inset-x-0 bottom-0 z-(--z-sticky-nav) bg-ink px-1.5 pt-1.5 pb-[calc(6px+env(safe-area-inset-bottom))] text-paper sm:static sm:rounded-[16px] sm:p-1.5">
+      <ul className="m-0 grid list-none grid-cols-5 p-0 sm:flex">
         {LINKS.map(({ href, label, Icon }) => {
           const current = path === href || path.startsWith(`${href}/`);
           return (
-            <li key={href}>
+            <li key={href} className="relative isolate">
+              {current && (
+                <motion.span
+                  layoutId="nav-marker"
+                  layoutDependency={path}
+                  aria-hidden
+                  className="absolute inset-0 -z-10 rounded-[11px] bg-danfo"
+                  transition={still ? { duration: 0 } : { type: "spring", stiffness: 420, damping: 32 }}
+                />
+              )}
               <Link
                 href={href}
                 aria-current={current ? "page" : undefined}
-                className={`relative grid min-h-14 place-items-center content-center gap-0.5 text-xs no-underline sm:flex sm:min-h-11 sm:items-center sm:gap-2 sm:rounded-card sm:px-3 sm:text-sm ${current ? "font-medium text-ink sm:bg-paper-3" : "text-muted hover:text-ink"}`}
+                className={`group relative grid min-h-13 place-items-center content-center gap-0.5 rounded-[11px] text-xs font-medium no-underline transition-colors duration-200 sm:flex sm:min-h-11 sm:gap-2 sm:px-3 sm:text-sm ${current ? "text-ink" : "text-paper hover:text-danfo"}`}
               >
-                <Icon size={20} strokeWidth={current ? 2.25 : 1.75} aria-hidden />
+                <Icon size={20} aria-hidden className={`transition-transform duration-300 ease-(--spring) group-active:scale-75 ${current ? "" : "group-hover:-translate-y-0.5 group-hover:-rotate-8"}`} />
                 {label}
                 {href === "/chats" && unread > 0 && (
-                  <span className="fig absolute top-1 right-[22%] rounded-pill bg-ink px-1.5 text-xs text-paper sm:static">
+                  <span className={`fig bubble-in absolute top-0.5 right-[18%] rounded-pill px-1.5 text-xs sm:static ${current ? "bg-ink text-paper" : "bg-danfo text-ink"}`}>
                     {unread}
                     <span className="visually-hidden"> unread</span>
                   </span>

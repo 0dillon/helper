@@ -19,7 +19,7 @@ export default async function AdminPage() {
         <h2 className="text-lg">Requests</h2>
         {requests.length === 0 && <p className="help">No reported requests. Three reports hide a request until you decide here.</p>}
         {requests.map((item) => (
-          <article key={item.id} className="stock grid gap-2 p-5">
+          <article key={item.id} className="grid gap-2 rounded-card border-2 border-ink bg-bill p-5">
             <div>
               <Link href={`/requests/${item.id}`} className="link">{item.title}</Link>
               <p className="help">By {item.ownerName}, {item.reports} {item.reports === 1 ? "report" : "reports"}, {item.moderation === "hidden" ? "hidden now" : "still live"}</p>
@@ -36,7 +36,7 @@ export default async function AdminPage() {
         <h2 className="text-lg">Chats</h2>
         {chats.length === 0 && <p className="help">No reported chats.</p>}
         {chats.map((item) => (
-          <article key={item.id} className="stock grid gap-2 p-5">
+          <article key={item.id} className="grid gap-2 rounded-card border-2 border-ink bg-bill p-5">
             <p className="font-medium">{item.reporterName} reported {item.otherName}</p>
             <p className="help">{item.reason}, {formatDay(item.createdAt)}, about {item.title}</p>
             <ul className="m-0 grid list-none gap-1 p-0">

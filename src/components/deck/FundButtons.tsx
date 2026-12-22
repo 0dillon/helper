@@ -9,8 +9,8 @@ export function FundButtons({ request }: { request: RequestItem }) {
   const [paying, setPaying] = useState<"part" | "full" | null>(null);
   return (
     <div className="flex flex-wrap gap-3">
-      <button type="button" className="btn btn--ink" onClick={() => setPaying("full")}>Pay in full</button>
-      <button type="button" className="btn btn--card" onClick={() => setPaying("part")}>Fund part</button>
+      <button type="button" className="btn btn--big btn--ink" onClick={() => setPaying("full")}>Pay it all</button>
+      <button type="button" className="btn btn--big btn--card" onClick={() => setPaying("part")}>Pay part</button>
       {paying && (
         <PaymentSheet
           request={request}

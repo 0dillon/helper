@@ -4,12 +4,15 @@ import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { read, send } from "@/app/actions/chat";
 import type { Message } from "@/lib/chat";
+import { burst } from "@/components/motion/burst";
 import { MAX_MESSAGE_LENGTH } from "@/lib/constants";
 import { formatDay, formatTime } from "@/lib/time";
 
-type Props = { chatId: string; userId: string; otherName: string; initial: Message[]; blocked: boolean };
+const THANKS = ["Thank you so much!", "God bless you.", "You really came through for me."];
 
-export function ChatThread({ chatId, userId, otherName, initial, blocked }: Props) {
+type Props = { chatId: string; userId: string; otherName: string; initial: Message[]; blocked: boolean; /** The person who was sponsored gets ready-made thank-yous. */ sponsored: boolean };
+
+export function ChatThread({ chatId, userId, otherName, initial, blocked, sponsored }: Props) {
   const router = useRouter();
   const [messages, setMessages] = useState(initial);
   const [draft, setDraft] = useState("");
@@ -18,6 +21,9 @@ export function ChatThread({ chatId, userId, otherName, initial, blocked }: Prop
   const [offline, setOffline] = useState(false);
   const end = useRef<HTMLDivElement>(null);
   const lastId = useRef(initial.at(-1)?.id ?? 0);
+
+  const bubble = useRef<HTMLParagraphElement>(null);
+  const [seenAtStart] = useState(initial.at(-1)?.id ?? 0);
 
   // The same message can arrive from the stream and from sending it, so ids are kept unique.
   const add = useCallback((message: Message) => {
@@ -34,6 +40,10 @@ export function ChatThread({ chatId, userId, otherName, initial, blocked }: Prop
   }, [add, chatId]);
 
   const newest = messages.at(-1);
+  // A thank-you that arrives while you are here gets a little celebration.
+  useEffect(() => {
+    if (newest && newest.id > seenAtStart && /thank|bless/i.test(newest.body)) burst(bubble.current, 28);
+  }, [newest, seenAtStart]);
   useEffect(() => {
     end.current?.scrollIntoView({ block: "end" });
     if (!newest || newest.senderId === userId) return;
@@ -69,8 +79,8 @@ export function ChatThread({ chatId, userId, otherName, initial, blocked }: Prop
         {messages.map((message) => {
           const mine = message.senderId === userId;
           return (
-            <li key={message.id} className={`max-w-[80%] ${mine ? "justify-self-end" : "justify-self-start"}`}>
-              <p className={`rounded-card px-4 py-2.5 whitespace-pre-line [overflow-wrap:anywhere] ${mine ? "bg-board text-board-type" : "stock"}`}>
+            <li key={message.id} className={`max-w-[80%] ${message.id > seenAtStart ? "bubble-in" : ""} ${mine ? "justify-self-end" : "justify-self-start"}`}>
+              <p ref={message === newest ? bubble : undefined} className={`rounded-[18px] px-4 py-2.5 whitespace-pre-line [overflow-wrap:anywhere] ${mine ? "rounded-br-[4px] bg-ink text-paper" : "rounded-bl-[4px] bg-danfo"}`}>
                 <span className="visually-hidden">{mine ? "You" : otherName}: </span>
                 {message.body}
               </p>
@@ -83,8 +93,13 @@ export function ChatThread({ chatId, userId, otherName, initial, blocked }: Prop
       {blocked ? (
         <p className="help">Messages are off because one of you blocked the other.</p>
       ) : (
-        <form onSubmit={submit} className="sticky bottom-20 grid gap-2 bg-paper py-2 sm:bottom-0">
+        <form onSubmit={submit} className="sticky bottom-18 grid gap-2 bg-paper py-2 sm:bottom-0">
           {error && <p className="error" role="alert">{error}</p>}
+          {sponsored && messages.length === 0 && !draft && (
+            <div className="deal flex flex-wrap gap-2">
+              {THANKS.map((line) => <button key={line} type="button" className="btn btn--card min-h-11 px-4 text-sm" onClick={() => setDraft(line)}>{line}</button>)}
+            </div>
+          )}
           <div className="flex gap-2">
             <label htmlFor="message" className="visually-hidden">Message to {otherName}</label>
             <input id="message" className="input" autoComplete="off" placeholder={`Message ${otherName}`} maxLength={MAX_MESSAGE_LENGTH} value={draft} onChange={(event) => setDraft(event.target.value)} />

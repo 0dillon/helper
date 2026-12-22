@@ -1,32 +1,49 @@
 import Link from "next/link";
+import type { ReactNode } from "react";
+import { Picture } from "@/components/Picture";
 import { Progress } from "@/components/Progress";
 import { formatNaira } from "@/lib/money";
 import type { RequestItem } from "@/lib/requests";
 
-export function RequestCard({ request }: { request: RequestItem }) {
-  const picture = request.hasPhoto ? "photo" : "bill";
+type FaceProps = { title: string; amountKobo: number; fundedKobo: number; reason: string; byline: string; picture: ReactNode; action?: ReactNode };
+
+/** The front of a request, shared by the deck and the live preview while posting. */
+export function CardFace({ title, amountKobo, fundedKobo, reason, byline, picture, action }: FaceProps) {
   return (
     <article className="flex h-full flex-col">
-      <div className="relative min-h-0 flex-1 overflow-hidden bg-paper-3">
-        {/* Private pictures need the session cookie, so they can't go through the image optimiser. */}
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={`/api/images/${request.id}/${picture}`} alt={picture === "bill" ? `Bill for ${request.title}` : `Photo for ${request.title}`} draggable={false} className="size-full object-cover object-top" />
-      </div>
-      <div className="grid gap-2 p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <h2 className="line-clamp-2 text-lg leading-tight">{request.title}</h2>
-          <p className="shrink-0 text-lg font-semibold">
-            {formatNaira(request.amountKobo - request.fundedKobo)}
-            <span className="help block text-right font-normal">{request.fundedKobo > 0 ? "left" : "needed"}</span>
+      <div className="relative min-h-0 flex-1 overflow-hidden bg-paper-3">{picture}</div>
+      <div className="grid gap-2.5 border-t-[5px] border-ink p-4 pb-6 sm:px-5">
+        <div className="flex items-end justify-between gap-3">
+          <h2 className="line-clamp-2 pb-0.5 text-xl [overflow-wrap:anywhere]">{title}</h2>
+          <p className="shrink-0 text-right leading-none">
+            <span className="help">{fundedKobo > 0 ? "still needs" : "needs"}</span>
+            <span className="fig block text-2xl leading-tight">{formatNaira(amountKobo - fundedKobo)}</span>
           </p>
         </div>
-        <Progress amountKobo={request.amountKobo} fundedKobo={request.fundedKobo} />
-        <p className="line-clamp-2 leading-snug">{request.reason}</p>
-        <div className="flex items-center justify-between gap-3">
-          <p className="help truncate">{request.ownerName}, {request.category.toLowerCase()}</p>
-          <Link href={`/requests/${request.id}`} draggable={false} className="link shrink-0 text-sm">Read it all</Link>
+        <Progress amountKobo={amountKobo} fundedKobo={fundedKobo} />
+        <p className="line-clamp-2 leading-snug [overflow-wrap:anywhere]">{reason}</p>
+        <div className="flex min-h-11 items-center justify-between gap-3">
+          <p className="help truncate">{byline}</p>
+          {action}
         </div>
       </div>
     </article>
+  );
+}
+
+export function RequestCard({ request }: { request: RequestItem }) {
+  const picture = request.hasPhoto ? "photo" : "bill";
+  return (
+    <CardFace
+      title={request.title}
+      amountKobo={request.amountKobo}
+      fundedKobo={request.fundedKobo}
+      reason={request.reason}
+      byline={`${request.ownerName}, ${request.category.toLowerCase()}`}
+      picture={
+        <Picture requestId={request.id} kind={picture} alt={picture === "bill" ? `Bill for ${request.title}` : `Photo for ${request.title}`} className="size-full object-cover object-top" />
+      }
+      action={<Link href={`/requests/${request.id}`} draggable={false} className="link shrink-0 text-sm">Read it all</Link>}
+    />
   );
 }

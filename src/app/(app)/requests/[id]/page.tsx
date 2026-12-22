@@ -4,6 +4,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { closeOwnRequest } from "@/app/actions/requests";
 import { FundButtons } from "@/components/deck/FundButtons";
+import { Picture } from "@/components/Picture";
+import { RollingNaira } from "@/components/motion/RollingNaira";
 import { ActionButton } from "@/components/forms";
 import { Progress } from "@/components/Progress";
 import { ReportForm } from "@/components/ReportForm";
@@ -25,20 +27,24 @@ export default async function RequestPage({ params }: PageProps<"/requests/[id]"
   const open = request.status === "active" && request.moderation === "ok";
 
   return (
-    <div className="grid gap-8 sm:grid-cols-2">
+    <div className="grid gap-8 sm:grid-cols-2 sm:gap-12">
       <div className="grid content-start gap-4">
-        {request.hasPhoto && <img src={`/api/images/${request.id}/photo`} alt={`Photo for ${request.title}`} className="stock w-full" />}
-        <a href={`/api/images/${request.id}/bill`} target="_blank" rel="noreferrer">
-          <img src={`/api/images/${request.id}/bill`} alt={`Bill for ${request.title}. Opens full size.`} className="stock w-full" />
+        {request.hasPhoto && <Picture requestId={request.id} kind="photo" alt={`Photo for ${request.title}`} className="w-full rounded-card" />}
+        <a href={`/api/images/${request.id}/bill`} target="_blank" rel="noreferrer" className="lifted block transition-transform duration-500 ease-(--spring) hover:-translate-y-1.5 hover:-rotate-1">
+          {request.hasPhoto ? (
+            <img src={`/api/images/${request.id}/bill`} alt={`Bill for ${request.title}. Opens full size.`} className="bill w-full" />
+          ) : (
+            <Picture requestId={request.id} kind="bill" alt={`Bill for ${request.title}. Opens full size.`} className="bill w-full" />
+          )}
         </a>
       </div>
       <div className="grid content-start gap-5">
         <div className="flex items-start justify-between gap-3">
-          <h1 className="page-title">{request.title}</h1>
+          <h1 className="page-title [overflow-wrap:anywhere]">{request.title}</h1>
           <Status request={request} />
         </div>
         <p className="help">{mine ? "You" : request.ownerName}, {request.category.toLowerCase()}, posted {formatDay(request.createdAt)}</p>
-        <p className="text-3xl font-semibold tracking-display">{formatNaira(request.amountKobo)}</p>
+        <RollingNaira kobo={request.amountKobo} from={0} className="display text-6xl whitespace-nowrap [font-stretch:78%]" />
         <Progress amountKobo={request.amountKobo} fundedKobo={request.fundedKobo} />
         <p className="whitespace-pre-line [overflow-wrap:anywhere]">{request.reason}</p>
         {mine && request.moderation === "hidden" && <p>Several people reported this, so sponsors can&apos;t see it until an admin has checked it.</p>}

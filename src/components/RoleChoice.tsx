@@ -4,7 +4,7 @@ export function RoleChoice({ legend, value }: { legend: string; value: Role }) {
   return (
     <fieldset className="m-0 border-0 p-0">
       <legend className="mb-1.5 p-0">{legend}</legend>
-      <div className="groove">
+      <div className="switch">
         <div>
           <input type="radio" name="role" id="role-sponsor" value="sponsor" defaultChecked={value === "sponsor"} />
           <label htmlFor="role-sponsor">Sponsor</label>

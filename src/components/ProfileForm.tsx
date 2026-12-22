@@ -15,7 +15,7 @@ export function ProfileForm({ user }: { user: User }) {
       <RoleChoice legend="Start me on" value={user.role} />
       <FormError message={state.error} />
       <SubmitButton pending={pending}>Save</SubmitButton>
-      <p role="status" className="help">{state.ok && !pending && "Saved."}</p>
+      <p role="status" className="min-h-10">{state.ok && !pending && <span className="stamp stamp--slam -rotate-3 text-xl text-give">Saved</span>}</p>
     </form>
   );
 }

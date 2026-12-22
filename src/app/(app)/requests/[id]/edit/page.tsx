@@ -11,9 +11,9 @@ export default async function EditRequestPage({ params }: PageProps<"/requests/[
   const request = getVisibleRequest(user, (await params).id);
   if (!request || request.ownerId !== user.id || request.status !== "active" || request.moderation === "removed") notFound();
   return (
-    <div className="mx-auto max-w-xl">
+    <div>
       <h1 className="page-title mb-6">Edit your request</h1>
-      <RequestForm request={request} />
+      <RequestForm request={request} ownerName={user.name} />
     </div>
   );
 }

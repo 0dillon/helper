@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { RequestForm } from "@/components/RequestForm";
+import { requireUser } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "New request" };
 
-export default function NewRequestPage() {
+export default async function NewRequestPage() {
+  const user = await requireUser();
   return (
-    <div className="mx-auto max-w-xl">
-      <h1 className="page-title mb-6">Ask for a sponsor</h1>
-      <RequestForm />
+    <div>
+      <h1 className="page-title mb-7">What needs paying?</h1>
+      <RequestForm ownerName={user.name} />
     </div>
   );
 }

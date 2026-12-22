@@ -15,7 +15,7 @@ export default async function AccountPage() {
         <p className="help">{user.email}</p>
       </div>
       <ProfileForm user={user} />
-      <div className="flex flex-wrap items-center gap-4 border-t border-rule pt-5">
+      <div className="flex flex-wrap items-center gap-4 border-t-[5px] border-ink pt-5">
         <form action={signOut}><button className="btn btn--card" type="submit">Sign out</button></form>
         {user.isAdmin && <Link href="/admin" className="link">Review reports</Link>}
       </div>

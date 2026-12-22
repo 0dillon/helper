@@ -8,7 +8,7 @@ import { ReportForm } from "@/components/ReportForm";
 import { requireUser } from "@/lib/auth";
 import { getChat, listMessages } from "@/lib/chat";
 import { hasBlocked } from "@/lib/moderation";
-import { isBlockedBetween } from "@/lib/requests";
+import { getVisibleRequest, isBlockedBetween } from "@/lib/requests";
 
 export const metadata: Metadata = { title: "Chat" };
 
@@ -19,7 +19,7 @@ export default async function ChatPage({ params }: PageProps<"/chats/[id]">) {
   const iBlocked = hasBlocked(user, chat.otherId);
   return (
     <div className="mx-auto grid max-w-xl gap-5">
-      <header className="border-b border-rule pb-3">
+      <header className="border-b-[5px] border-ink pb-3">
         <h1 className="page-title">{chat.otherName}</h1>
         <p className="help">About <Link href={`/requests/${chat.requestId}`} className="link text-sm">{chat.title}</Link></p>
         <details>
@@ -35,7 +35,7 @@ export default async function ChatPage({ params }: PageProps<"/chats/[id]">) {
           </div>
         </details>
       </header>
-      <ChatThread chatId={chat.id} userId={user.id} otherName={chat.otherName} initial={listMessages(user, chat.id)} blocked={isBlockedBetween(user.id, chat.otherId)} />
+      <ChatThread chatId={chat.id} userId={user.id} otherName={chat.otherName} initial={listMessages(user, chat.id)} sponsored={getVisibleRequest(user, chat.requestId)?.ownerId === user.id} blocked={isBlockedBetween(user.id, chat.otherId)} />
     </div>
   );
 }
