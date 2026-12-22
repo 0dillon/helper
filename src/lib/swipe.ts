@@ -3,7 +3,7 @@ export type Drag = { x: number; y: number; vx: number; vy: number };
 
 const DISTANCE = 110;
 const FLICK_SPEED = 600;
-const FLICK_DISTANCE = 30;
+const FLICK_DISTANCE = 50;
 
 /** Decides what a released drag means, or null when the card should spring back. */
 export function decideSwipe({ x, y, vx, vy }: Drag): SwipeAction | null {

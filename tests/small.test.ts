@@ -36,6 +36,7 @@ test("swipe directions", () => {
   expect(decideSwipe({ x: 0, y: 200, ...still })).toBeNull();
   expect(decideSwipe({ x: 60, y: 0, ...still })).toBeNull();
   expect(decideSwipe({ x: 60, y: 0, vx: 900, vy: 0 })).toBe("full");
+  expect(decideSwipe({ x: 40, y: 0, vx: 2000, vy: 0 })).toBeNull();
   expect(decideSwipe({ x: 150, y: 0, vx: -900, vy: 0 })).toBeNull();
   expect(decideSwipe({ x: 0, y: 60, vx: 0, vy: 900 })).toBeNull();
 });
