@@ -3,6 +3,8 @@ import { motion, useMotionTemplate, useMotionValueEvent, useScroll, useSpring, u
 import { useRef } from "react";
 import { formatNaira } from "@/lib/money";
 import { BillFace } from "./BillFace";
+import { Rays } from "./Rays";
+import { Plate, Seal, Slogan, Sticker } from "./Sticker";
 import { SAMPLES, totalOf } from "./samples";
 
 const BILL = SAMPLES[3];
@@ -12,6 +14,12 @@ const STEPS = [
   { title: "People pick it.", detail: "One person can cover it all, or a few can each take a piece." },
   { title: "It's done.", detail: "Once the last naira is in, the bill gets its stamp and leaves the deck." },
   { title: "You say thanks.", detail: "If a sponsor opens a chat, you can tell them what it changed." },
+];
+const STICKERS = [
+  <Slogan key="post" tone="part">Fresh bill</Slogan>,
+  <Seal key="pick" tone="danfo"><span className="text-2xl">Pick<br />am</span></Seal>,
+  <Plate key="done" code="NO DULL" />,
+  <Slogan key="thanks" tone="give">God bless</Slogan>,
 ];
 const GIFTS = [
   { kobo: 5_000_00, at: 0.3, className: "-left-3 top-[34%] sm:-left-24", tilt: -9, from: -500 },
@@ -29,8 +37,10 @@ function Caption({ progress, index }: { progress: MotionValue<number>; index: nu
   const fontStretch = useTransform(progress, [start - 0.03, start + 0.12], ["55%", "105%"]);
   return (
     <motion.div style={{ opacity, y }} className="absolute inset-x-0 top-0 lg:top-1/2 lg:-mt-24">
-      <motion.h3 style={{ fontStretch }} className="max-w-none text-[clamp(2.4rem,11vw,4.5rem)] whitespace-nowrap lg:text-[clamp(3rem,5.4vw,5.6rem)]">{STEPS[index].title}</motion.h3>
+      <motion.h3 style={{ fontStretch }} className="max-w-none text-[clamp(1.75rem,9.6vw,4.5rem)] whitespace-nowrap lg:text-[clamp(3rem,5.4vw,5.6rem)]">{STEPS[index].title}</motion.h3>
       <p className="mt-3 max-w-[30ch] sm:text-xl">{STEPS[index].detail}</p>
+      {/* Big screens have room under the words. */}
+      <Sticker tilt={index % 2 ? 9 : -7} className="top-[calc(100%+2.5rem)] left-1 hidden lg:block">{STICKERS[index]}</Sticker>
     </motion.div>
   );
 }
@@ -78,6 +88,7 @@ function Pinned() {
         <motion.div aria-hidden style={{ clipPath: blue }} className="absolute inset-0 -z-10 bg-part" />
         <motion.div aria-hidden style={{ clipPath: green }} className="absolute inset-0 -z-10 bg-give" />
         <motion.div aria-hidden style={{ clipPath: yellow }} className="absolute inset-0 -z-10 bg-danfo" />
+        <Rays className="text-ink/7" at="72% 50%" />
         <div className="container grid h-full grid-rows-[11rem_1fr] pt-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:grid-rows-1 lg:items-center lg:pt-0">
           <motion.div style={{ color: text }} className="relative lg:h-full">
             {STEPS.map((step, i) => <Caption key={step.title} progress={progress} index={i} />)}
