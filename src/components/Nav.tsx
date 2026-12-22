@@ -1,11 +1,11 @@
 "use client";
-import { HandCoins, Layers, MessageCircle, Receipt, UserRound } from "lucide-react";
+import { HandCoins, Layers, MessageCircle, ReceiptText, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
 const LINKS = [
   { href: "/discover", label: "Discover", Icon: Layers },
-  { href: "/requests", label: "Requests", Icon: Receipt },
+  { href: "/requests", label: "Requests", Icon: ReceiptText },
   { href: "/giving", label: "Giving", Icon: HandCoins },
   { href: "/chats", label: "Chats", Icon: MessageCircle },
   { href: "/account", label: "Account", Icon: UserRound },

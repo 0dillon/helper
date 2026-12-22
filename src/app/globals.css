@@ -23,16 +23,16 @@
   }
   .link { display: inline-flex; align-items: center; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font-weight: 500; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.2em; cursor: pointer; }
 
-  .field { display: grid; gap: 6px; }
+  .field { display: grid; gap: var(--space-xs); }
   .field > label, .field > .label, legend { font-size: var(--text-sm); font-weight: 500; }
   .help { font-size: var(--text-sm); color: var(--color-muted); }
   .error { font-size: var(--text-sm); font-weight: 500; color: var(--color-error); }
-  .input { width: 100%; min-height: 48px; padding: 10px var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -3px; }
+  .input { width: 100%; min-height: 48px; padding: var(--space-sm) var(--space-md); border: 1px solid var(--color-muted); border-radius: var(--radius-input); background: var(--color-paper); color: var(--color-ink); outline: 2px solid transparent; outline-offset: -3px; }
   .input:focus-visible { outline-color: var(--color-focus); }
   .input:disabled { opacity: 0.55; cursor: not-allowed; }
   textarea.input { min-height: 8rem; resize: vertical; }
 
-  .groove { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; margin: 0; padding: 4px; border: 0; border-radius: 12px; background: var(--color-paper-2); box-shadow: var(--press-groove); }
+  .groove { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--space-2xs); margin: 0; padding: var(--space-2xs); border: 0; border-radius: 12px; background: var(--color-paper-2); box-shadow: var(--press-groove); }
   .groove input { position: absolute; width: 1px; height: 1px; opacity: 0; }
   .groove label { display: grid; place-items: center; min-height: 44px; padding: 0 var(--space-xs); border-radius: var(--radius-stock); text-align: center; cursor: pointer; }
   .groove input:checked + label { background: var(--color-cotton); box-shadow: var(--edge-stock), var(--cast-stock); font-weight: 500; }

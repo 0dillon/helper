@@ -49,7 +49,7 @@ export function ActionButton({ action, children, confirm, className = "btn btn--
         <p className="help">{confirm}</p>
         <div className="flex flex-wrap gap-2">
           <button type="button" className="btn btn--ink" disabled={pending} aria-busy={pending} onClick={run} autoFocus>
-            Yes, {children}
+            Yes, {typeof children === "string" ? children.toLowerCase() : children}
           </button>
           <button type="button" className="btn btn--card" disabled={pending} onClick={() => setAsking(false)}>
             Cancel
